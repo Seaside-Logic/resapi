@@ -10,11 +10,11 @@
     "@resapi/core": "*",
     "@resapi/hono": "*",
     "@resapi/sury": "*",
-    "hono": "4.13.18",
+    "hono": "4.13.26",
     "sury": "11.1.0",
     "sury-ppx": "11.1.0"
   },
   "devDependencies": {
-    "wrangler": "4.155.0"
+    "wrangler": "4.177.0"
   }
 }

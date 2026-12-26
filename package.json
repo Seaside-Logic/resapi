@@ -33,6 +33,6 @@
   "allowScripts": {
     "esbuild@0.28.2": true,
     "sury-ppx@11.1.0": true,
-    "workerd@1.20261023.1": true
+    "workerd@1.20261217.1": true
   }
 }
