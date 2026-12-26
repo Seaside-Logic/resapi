@@ -65,6 +65,16 @@ test("PUT sends the encoded body as JSON", async () => {
   assert.deepEqual(await requests[0].json(), { name: "Ann" });
 });
 
+test("PATCH sends the encoded body as JSON", async () => {
+  const { client, requests } = recording("https://x.dev");
+  const result = await Client.callWithBody(client, TestApi.patchAccount, { id: "a1" }, { newName: "Ann" });
+  assert.equal(result.TAG, "Ok");
+  assert.equal(requests[0].method, "PATCH");
+  assert.equal(requests[0].url, "https://x.dev/accounts/a1");
+  assert.equal(requests[0].headers.get("content-type"), "application/json");
+  assert.deepEqual(await requests[0].json(), { name: "Ann" });
+});
+
 test("DELETE sends no body", async () => {
   const { client, requests } = recording("https://x.dev");
   const result = await Client.call(client, TestApi.deleteAccount, { id: "a1" });

@@ -82,6 +82,20 @@ test("express: typed PUT decodes params and body, and rejects a bad body", async
   assert.equal((await post("/accounts/a1", JSON.stringify({ name: "Bea" }))).status, 404);
 });
 
+test("express: simple PATCH route", async () => {
+  assert.equal(await (await request("/hello/Ada", { method: "PATCH" })).text(), "PATCH");
+});
+
+test("express: typed PATCH decodes params and a partial body, and rejects a bad body", async () => {
+  const patch = body => request("/accounts/a1", { method: "PATCH", body });
+  const res = await patch(JSON.stringify({ name: "Bea" }));
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { id: "a1", name: "Bea" });
+  assert.deepEqual(await (await patch("{}")).json(), { id: "a1", name: "unchanged" });
+  await expectError(await patch("{not json"), 400, "malformed_json");
+  await expectError(await patch(JSON.stringify({ name: 1 })), 400, "invalid_body", ["name"]);
+});
+
 test("express: simple DELETE route", async () => {
   assert.equal(await (await request("/hello/Ada", { method: "DELETE" })).text(), "DELETE");
 });
