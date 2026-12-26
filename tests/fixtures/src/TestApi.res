@@ -4,6 +4,7 @@ open ResApi
 type params = {id: string}
 type account = {id: string, name: string}
 type newAccount = {name: string}
+type accountPatch = {newName: option<string>}
 type memberParams = {org: string, member: int}
 type accountError = NotFound | AccessDenied
 
@@ -110,6 +111,20 @@ let updateAccount = Endpoint.put(
   "/accounts/:id",
   ~params=paramsCodec,
   ~body=newAccountCodec,
+  ~response=accountCodec,
+)
+
+// A partial update: `name` may be left out.
+let accountPatchCodec: Codec.t<accountPatch> = Codec.object(
+  ~decode=fields => {newName: fields->Codec.field("name", Codec.option(Codec.string))},
+  ~encode=patch => [("name", Codec.option(Codec.string).encode(patch.newName))],
+)
+
+// Also shares /accounts/:id.
+let patchAccount = Endpoint.patch(
+  "/accounts/:id",
+  ~params=paramsCodec,
+  ~body=accountPatchCodec,
   ~response=accountCodec,
 )
 

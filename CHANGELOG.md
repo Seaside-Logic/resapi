@@ -2,6 +2,47 @@
 
 All four packages (`@resapi/core`, `@resapi/hono`, `@resapi/express`, `@resapi/sury`) are released together with the same version.
 
+## Known limitations
+
+The current list, including unreleased changes. Older releases below keep the notes they shipped with.
+
+**HTTP**
+
+- Only GET, POST, PUT, PATCH and DELETE.
+- No typed query parameters, request headers or cookies.
+- Route paths support only literal segments and `:name` parameters.
+- A successful typed response is always a 200 with a JSON body: no 201 or 204, and no typed response headers.
+- Typed endpoints read and send only JSON.
+- `Codec.option` with `Codec.field` reads a missing field and `null` alike as `None`. A PATCH that must tell "leave unchanged" from "clear" needs a hand-written codec.
+
+**Checking**
+
+- The compiler doesn't check that an endpoint is behind auth middleware. A typed endpoint on a path no middleware covers compiles, and `getOrThrow` turns the missing value into a logged 500.
+- Route checking can miss a mismatch when the params codec rejects the sample value, as one that expects a UUID or an integer does. See [Architecture](site/content/architecture.md#route-checking-at-construction).
+
+**Servers**
+
+- Express 4 is not supported.
+- Unexpected exceptions in typed endpoints are logged with `console.error`. There is no hook for an error reporter yet.
+- `Dispatch` is public only because the adapters need it. It may change in any release.
+
+## Unreleased
+
+Adds PATCH endpoints.
+
+### Breaking changes
+
+- **`Endpoint.method`** has a new `Patch` case. A `switch` on it that lists every case needs a `Patch` arm.
+
+### Added
+
+- **PATCH contracts:** `Endpoint.patch(path, ~params, ~body, ~response)`, with the same checks as `put`. The client sends a JSON body with `Client.callWithBody`, and both adapters read it as they do for POST and PUT.
+- **`Router.patch`** (both adapters) for plain routes.
+
+### Migrating from 0.4.0
+
+- Add a `Patch` arm to any exhaustive match on `Endpoint.method`. Nothing else changes.
+
 ## 0.4.0 (preview)
 
 Adds DELETE endpoints.

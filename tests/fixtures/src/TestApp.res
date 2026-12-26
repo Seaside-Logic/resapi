@@ -18,6 +18,7 @@ let app: Router.t<unit> =
   ->Router.get("/throws", async _ctx => throw(Not_found))
   ->Router.post("/echo", async ctx => Fetch.Response.fromString(await ctx->Context.text))
   ->Router.put("/echo", async ctx => Fetch.Response.fromString(await ctx->Context.text))
+  ->Router.patch("/echo", async ctx => Fetch.Response.fromString(await ctx->Context.text))
   ->Router.delete("/echo", async _ctx => Fetch.Response.fromString("deleted"))
   ->Router.register(
     TestApi.getAccount->EndpointHandler.make(async (_ctx, {params}) =>
@@ -44,6 +45,12 @@ let app: Router.t<unit> =
     TestApi.updateAccount->EndpointHandler.make(async (_ctx, {params, body}) => Ok({
       id: params.id,
       name: body.name,
+    })),
+  )
+  ->Router.register(
+    TestApi.patchAccount->EndpointHandler.make(async (_ctx, {params, body}) => Ok({
+      id: params.id,
+      name: body.newName->Option.getOr("unchanged"),
     })),
   )
   ->Router.register(

@@ -1,13 +1,13 @@
 // A contract describes an endpoint's wire format and is safe to share with clients: it references no
 // server or runtime code. Server adapters turn contracts into routes.
 
-type method = Get | Post | Put | Delete
+type method = Get | Post | Put | Patch | Delete
 
 /** The error type of an endpoint that declares no application errors. It has no values, so a handler
     for such an endpoint cannot return `Error(_)`. */
 type noError
 
-/** Read-only outside this module: contracts are built with `get`/`post`/`put`/`delete`, which check the route. */
+/** Read-only outside this module: contracts are built with `get`/`post`/`put`/`patch`/`delete`, which check the route. */
 type t<'params, 'body, 'response, 'error> = private {
   method: method,
   path: string,
@@ -38,6 +38,15 @@ let put: (
   ~response: Codec.t<'r>,
 ) => t<'p, 'b, 'r, noError>
 
+/** A partial update. The body codec decides what an absent field means: `Codec.option` reads absent and
+    null alike as `None`. Throws if the route's `:params` don't match the params codec (see `RouteCheck`). */
+let patch: (
+  string,
+  ~params: Codec.t<'p>,
+  ~body: Codec.t<'b>,
+  ~response: Codec.t<'r>,
+) => t<'p, 'b, 'r, noError>
+
 /** Like `get`, a DELETE contract has no request body. Throws if the route's `:params` don't match the
     params codec (see `RouteCheck`). */
 let delete: (string, ~params: Codec.t<'p>, ~response: Codec.t<'r>) => t<'p, unit, 'r, noError>
@@ -51,5 +60,5 @@ type any = private {method: method, path: string}
 
 let any: t<'p, 'b, 'r, 'e> => any
 
-/** `"GET"`, `"POST"`, `"PUT"`, or `"DELETE"`. */
+/** `"GET"`, `"POST"`, `"PUT"`, `"PATCH"`, or `"DELETE"`. */
 let methodName: method => string

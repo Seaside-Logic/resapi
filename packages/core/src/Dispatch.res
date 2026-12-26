@@ -37,7 +37,7 @@ let applicationErrorResponse = (contract: Endpoint.t<_, _, _, _>, error) => {
 let readJsonBody = async (contract: Endpoint.t<_, _, _, _>, readBody) =>
   switch contract.method {
   | Get | Delete => Ok(JSON.Null)
-  | Post | Put =>
+  | Post | Put | Patch =>
     switch readBody() {
     | Parsed(json) => Ok(json)
     | Text(text) =>
