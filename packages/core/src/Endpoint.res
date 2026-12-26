@@ -2,7 +2,7 @@
 // it references no server or runtime code. Server adapters turn contracts into routes.
 // Constructors check the route's params against the params codec and throw on a mismatch (RouteCheck).
 
-type method = Get | Post | Put | Delete
+type method = Get | Post | Put | Patch | Delete
 
 type noError
 
@@ -61,6 +61,19 @@ let put = (path, ~params, ~body, ~response) => {
   }
 }
 
+let patch = (path, ~params, ~body, ~response) => {
+  RouteCheck.assertValid(path, params)
+  {
+    method: Patch,
+    path,
+    paramsCodec: params,
+    bodyCodec: body,
+    responseCodec: response,
+    errorCodec: noErrorCodec,
+    errorStatus: _ => 500,
+  }
+}
+
 let delete = (path, ~params, ~response) => {
   RouteCheck.assertValid(path, params)
   {
@@ -89,5 +102,6 @@ let methodName = method =>
   | Get => "GET"
   | Post => "POST"
   | Put => "PUT"
+  | Patch => "PATCH"
   | Delete => "DELETE"
   }
