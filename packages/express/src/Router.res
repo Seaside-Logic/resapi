@@ -17,10 +17,12 @@ type server
 @send external expressGet: (t, string, handler) => unit = "get"
 @send external expressPost: (t, string, handler) => unit = "post"
 @send external expressPut: (t, string, handler) => unit = "put"
+@send external expressPatch: (t, string, handler) => unit = "patch"
 @send external expressDelete: (t, string, handler) => unit = "delete"
 @send external expressAll: (t, string, handler) => unit = "all"
 @send external expressPostWith: (t, string, middleware, handler) => unit = "post"
 @send external expressPutWith: (t, string, middleware, handler) => unit = "put"
+@send external expressPatchWith: (t, string, middleware, handler) => unit = "patch"
 @send external expressUse: (t, middleware) => unit = "use"
 @send external expressUseAt: (t, string, middleware) => unit = "use"
 
@@ -57,6 +59,11 @@ let post = (router, path, handler) => {
 
 let put = (router, path, handler) => {
   router->expressPut(path, catchExceptions(handler))
+  router
+}
+
+let patch = (router, path, handler) => {
+  router->expressPatch(path, catchExceptions(handler))
   router
 }
 
@@ -98,6 +105,7 @@ let register = (router, route: EndpointHandler.route) => {
   | Get => router->expressGet(route.path, route.run)
   | Post => router->expressPostWith(route.path, rawText, route.run)
   | Put => router->expressPutWith(route.path, rawText, route.run)
+  | Patch => router->expressPatchWith(route.path, rawText, route.run)
   | Delete => router->expressDelete(route.path, route.run)
   }
   router
