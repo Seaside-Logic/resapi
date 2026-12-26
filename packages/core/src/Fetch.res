@@ -6,9 +6,8 @@
 //
 // Mirrored from rescript-lang/experimental-rescript-webapi main as of 2026-10-11 (alpha build b1d58f9):
 // src/fetch/{Request,Response,Headers,HeadersInit,BodyInit,Fetch}.res, src/event/{AbortSignal,
-// AbortController}.res. Re-checked for 0.4.0 against main 4888db2 on 2026-11-15: nothing mirrored here
-// changed (upstream retyped byte streams as Uint8Array and added `type t` aliases to Headers and
-// AbortController).
+// AbortController}.res. Re-checked for 0.5.0 against main b274725 on 2026-12-25: nothing mirrored here
+// changed (since 4888db2, the 0.4.0 check, upstream only moved FormData's types within src/fetch).
 // Re-check it at every resAPI release (docs/release-process.md).
 // Abstract types (Headers.t, AbortSignal.t) are subsets of webapi's records: the re-export adds
 // `type t = WebAPI.FetchTypes.headers` and `type t = WebAPI.DOM.abortSignal`.
