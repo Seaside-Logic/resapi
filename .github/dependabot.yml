@@ -11,6 +11,13 @@ updates:
         patterns: ["rescript", "wrangler", "workerd", "@cloudflare/*"]
       frameworks:
         patterns: ["hono", "express", "sury", "sury-ppx"]
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: weekly
+    groups:
+      site:
+        patterns: ["*"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
