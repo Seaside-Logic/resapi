@@ -26,7 +26,7 @@ The current list, including unreleased changes. Older releases below keep the no
 - Unexpected exceptions in typed endpoints are logged with `console.error`. There is no hook for an error reporter yet.
 - `Dispatch` is public only because the adapters need it. It may change in any release.
 
-## Unreleased
+## 0.5.0 (preview)
 
 Adds PATCH endpoints.
 
