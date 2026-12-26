@@ -101,7 +101,9 @@ test("typed PATCH decodes params and a partial body, and rejects a bad body", as
   const res = await patch(JSON.stringify({ name: "Bea" }));
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { id: "a1", name: "Bea" });
+  // An absent field and an explicit null both decode to None.
   assert.deepEqual(await (await patch("{}")).json(), { id: "a1", name: "unchanged" });
+  assert.deepEqual(await (await patch(JSON.stringify({ name: null }))).json(), { id: "a1", name: "unchanged" });
   await expectError(await patch("{not json"), 400, "malformed_json");
   await expectError(await patch(JSON.stringify({ name: 1 })), 400, "invalid_body", ["name"]);
 });
