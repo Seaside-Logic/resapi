@@ -11,15 +11,30 @@ PORT=${PORT:-8797}
 LOG=$(mktemp)
 PID=
 
+# stop: ends the running Worker's whole process group. Killing only `npx` would orphan workerd, which
+# then keeps its ports. Allows 5s for a clean exit, then sends SIGKILL.
 stop() {
-  if [ -n "$PID" ]; then kill "$PID" 2>/dev/null || true; wait "$PID" 2>/dev/null || true; fi
+  if [ -n "$PID" ]; then
+    kill -TERM -- "-$PID" 2>/dev/null || true
+    for _ in $(seq 1 50); do kill -0 -- "-$PID" 2>/dev/null || break; sleep 0.1; done
+    kill -KILL -- "-$PID" 2>/dev/null || true
+    wait "$PID" 2>/dev/null || true
+  fi
   PID=
 }
-trap 'stop; rm -f "$LOG"' EXIT
+# Cleanup ignores further signals, so a second Ctrl-C can't cut it short.
+trap 'trap "" INT TERM HUP; stop; rm -f "$LOG"' EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 # start <dir> <wrangler args...>: runs `wrangler dev` in the background, logging to $LOG, on the next
-# free pair of ports from $PORT (HTTP, then inspector) in $URL. Each run gets its own ports: on Linux a
-# stopped Worker's workerd can still hold its ports when the next one starts.
+# free pair of ports from $PORT (HTTP, then inspector) in $URL. Each run gets its own ports, so
+# it never waits for the previous run's to be released.
+#
+# Job control (`set -m`) gives the background job its own process group, with $PID as the group ID, for
+# `stop` to signal. macOS has no `setsid` command. stdin is /dev/null because a background group that
+# reads the terminal is suspended.
 RUN=0
 start() {
   local dir=$1
@@ -28,8 +43,10 @@ start() {
   RUN=$((RUN + 1))
   URL="http://localhost:$http"
   : >"$LOG"
-  (cd "$dir" && exec npx wrangler dev --port "$http" --inspector-port "$((http + 1))" "$@" >"$LOG" 2>&1) &
+  set -m
+  (cd "$dir" && exec npx wrangler dev --port "$http" --inspector-port "$((http + 1))" "$@" >"$LOG" 2>&1 </dev/null) &
   PID=$!
+  set +m
 }
 
 # wait_for <pattern>: waits up to 30s for the pattern in the log.
