@@ -191,6 +191,65 @@ let app =
 
 </div>
 
+### Move handlers into their own files
+
+As the API grows, define each endpoint's route in its own module and register it in `App.res`. Pass the handler directly to `EndpointHandler.make`:
+
+<div data-framework="hono">
+
+<p class="framework-label"><strong>Hono</strong></p>
+
+```rescript
+// src/AccountHandlers.res
+open ResApiHono
+
+let accounts: dict<AccountApi.account> = dict{}
+
+let getAccount: EndpointHandler.route<unit> =
+  AccountApi.getAccount->EndpointHandler.make(async (_ctx, {params}) =>
+    switch accounts->Dict.get(params.id) {
+    | Some(account) => Ok(account)
+    | None => Error(NotFound)
+    }
+  )
+```
+
+```rescript
+let app: Router.t<unit> = Router.make()->Router.register(AccountHandlers.getAccount)
+```
+
+The `EndpointHandler.route<unit>` annotation gives the environment type, as in `Router.t<unit>`. It is needed here because the handler doesn't use the context; without it, the compiler reports "cannot be generalized". If your app has environment bindings, write `EndpointHandler.route<Env.t>`. You can omit the annotation when the handler already determines the environment type, for example by annotating the context as `ctx: Context.t<Env.t>`.
+
+</div>
+
+<div data-framework="express">
+
+<p class="framework-label"><strong>Express</strong></p>
+
+```rescript
+// src/AccountHandlers.res
+open ResApiExpress
+
+let accounts: dict<AccountApi.account> = dict{}
+
+let getAccount = AccountApi.getAccount->EndpointHandler.make(async (_req, {params}) =>
+  switch accounts->Dict.get(params.id) {
+  | Some(account) => Ok(account)
+  | None => Error(NotFound)
+  }
+)
+```
+
+```rescript
+let app = Router.make()->Router.register(AccountHandlers.getAccount)
+```
+
+</div>
+
+The contract gives the compiler the types of `params`, `body`, the response, and the declared errors, so none of them needs an annotation. If you define the handler as a separate function and pass it to `EndpointHandler.make` later, the compiler checks the function before it sees the contract. Destructuring `{params}` then fails with "no corresponding record type is in scope", or picks another record that has a `params` field, unless you annotate it with `EndpointHandler.input<AccountApi.params, _>`.
+
+### Input validation
+
 Before calling your handler, the adapter decodes the path parameters, then parses and decodes the request body. Invalid input returns HTTP 400 with an `error` object containing `kind`, `message`, and `path`. The error kind is `invalid_params`, `malformed_json`, or `invalid_body`.
 
 If your handler or a codec throws an exception, resAPI logs it and returns HTTP 500 without exposing the exception details. See [Errors](errors.md) for the full behavior and response formats.
