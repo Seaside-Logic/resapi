@@ -18,6 +18,7 @@ The current list, including unreleased changes. Older releases below keep the no
 **Checking**
 
 - The compiler doesn't check that an endpoint is behind auth middleware. A typed endpoint on a path no middleware covers compiles, and `getOrThrow` turns the missing value into a logged 500.
+- The compiler checks only code built together. A client on an older build rejects a response containing an enum value or declared error it doesn't know. See [Changing a contract](site/content/changing-contracts.md).
 - Route checking can miss a mismatch when the params codec rejects the sample value, as one that expects a UUID or an integer does. See [Architecture](site/content/architecture.md#route-checking-at-construction).
 
 **Servers**

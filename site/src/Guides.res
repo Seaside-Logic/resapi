@@ -17,6 +17,7 @@ type t = {
 @module("../content/routing.md?raw") external routing: string = "default"
 @module("../content/testing.md?raw") external testing: string = "default"
 @module("../content/errors.md?raw") external errors: string = "default"
+@module("../content/changing-contracts.md?raw") external changingContracts: string = "default"
 @module("../content/api.md?raw") external api: string = "default"
 @module("../content/architecture.md?raw") external architecture: string = "default"
 
@@ -64,6 +65,13 @@ let all = [
     summary: "Invalid requests, application errors, server and client failures, how each is reported, and reading type errors.",
     section: Guides,
     body: errors,
+  },
+  {
+    slug: "changing-contracts",
+    title: "Changing a contract",
+    summary: "Which contract changes break clients that are still running an older build, and how to make them safely.",
+    section: Guides,
+    body: changingContracts,
   },
   {
     slug: "api",
