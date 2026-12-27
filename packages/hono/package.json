@@ -35,6 +35,6 @@
     "@resapi/core": "^0.5.0"
   },
   "devDependencies": {
-    "hono": "4.13.26"
+    "hono": "5.0.5"
   }
 }
