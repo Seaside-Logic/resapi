@@ -10,7 +10,7 @@
     "@resapi/core": "*",
     "@resapi/hono": "*",
     "@resapi/sury": "*",
-    "hono": "4.13.26",
+    "hono": "5.0.5",
     "sury": "11.1.0",
     "sury-ppx": "11.1.0"
   },
