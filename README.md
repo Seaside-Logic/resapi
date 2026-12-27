@@ -138,6 +138,7 @@ No adapter depends on another, and core depends on none of them. Any codec that 
 - [Routing beside typed endpoints](site/content/routing.md): plain routes, other libraries, not-found handlers
 - [Testing](site/content/testing.md): calling the server from the typed client in tests
 - [Errors](site/content/errors.md): every failure the server and client report, the wire formats, and reading type errors
+- [Changing a contract](site/content/changing-contracts.md): which changes break clients on an older build, and how to make them safely
 - [API reference](site/content/api.md)
 - [Architecture](site/content/architecture.md): design decisions
 - Examples: [Cloudflare Workers](examples/cloudflare), [Express](examples/express)

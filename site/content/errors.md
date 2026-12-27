@@ -59,7 +59,7 @@ A typed POST, PUT, or PATCH accepts any content type as long as the body is vali
 | `Application({status, error})` | The server sent a declared error that decoded with the contract's error codec |
 | `Unauthorized({status, reason})` | A 401 or 403 response that is not a declared application error. `reason` is set when the body is a resAPI `Reject` response with a message |
 | `UnexpectedStatus({status, body})` | Any other non-2xx response, including resAPI's 400s and 500s, framework errors, and proxy failures. `body` contains the raw response text |
-| `InvalidResponse({path, message})` | The response violates the contract: a 2xx body is invalid JSON or fails the response codec, an `applicationError` fails the error codec, or the endpoint returns an `applicationError` without declaring errors |
+| `InvalidResponse({path, message})` | The response violates the contract: a 2xx body is invalid JSON or fails the response codec, an `applicationError` fails the error codec, or the endpoint returns an `applicationError` without declaring errors. A client on an older build than the server can also get this; see [Changing a contract](changing-contracts.md) |
 | `Network(message)` | The `fetch` call failed, for example because of DNS, a refused connection, or CORS |
 | `Aborted` | The call's `~signal` was aborted or timed out |
 
